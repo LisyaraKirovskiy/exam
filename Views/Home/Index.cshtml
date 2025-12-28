@@ -1,0 +1,80 @@
+﻿@model IList<TaskEntity>
+
+<form method="post" asp-controller="Home" asp-action="AddTask" class="d-flex flex-column p-3 align-content-center align-items-center text-center"
+      style="border:1px solid darkred;margin:7px 300px; box-shadow: 0px 0px 10px red;">
+    <div class="d-flex flex-row fw-bold">
+        <div class="d-flex flex-column p-3">
+            <label style="color:red">Заголовок</label>
+            <input required type="text" name="taskTitle" class="h-50" 
+             style="color:red; background-color:#080808; border:1px solid darkred; text-align:center" />
+        </div>
+        <div class="d-flex flex-column p-3">
+            <label style="color:red">Текст задачи</label>
+            <input type="text" name="taskText" class="h-50" 
+             style="color:red; background-color:#080808; border:1px solid darkred; text-align:center" />
+        </div>
+        <div class="d-flex flex-column p-3">
+            <label style="color:red">Выполнить до</label>
+            <input type="datetime-local" name="doAtTime" class="h-50" style="color:red; background-color:#080808; border:1px solid darkred; text-align:center" />
+        </div>
+        <div class="d-flex flex-column p-3">
+            <label style="color:red">Важность</label>
+            <select class="h-50" name="importance" 
+             style="color:red; background-color:#080808; border:1px solid darkred; text-align:center">
+                <option value="❗">❗</option>
+                <option value="❗❗">❗❗</option>
+                <option value="❗❗❗">❗❗❗</option>
+            </select>
+        </div>
+    </div>
+    <button type="submit" class="p-3 w-50 fs-6" 
+     style="color:red;font-weight:bolder; border-color:red; background-color:#080808; box-shadow: 0px 0px 10px red;">Добавить задачу</button>
+</form>
+
+<div class="d-flex flex-column">
+    @if (Model != null)
+    {
+        @foreach(TaskEntity entity in Model)
+        {
+        
+            string color = entity.Importance == "❗" ? "green" : 
+                           entity.Importance == "❗❗" ? "gold" : 
+                           entity.Importance == "❗❗❗" ? "red" : "black";
+        
+        
+            <form method="post" asp-controller="Home" asp-action="ProcessForm" class="d-flex flex-row text-center align-content-center align-items-center justify-content-around"
+                  style="border:3px solid @color;margin:15px 100px 10px 100px; padding:5px; box-shadow: 0px 0px 10px @color; background-color:#080808">
+                <div class="d-flex flex-column" style="margin-left:20px">
+                    <input type="hidden" name="id" value="@entity.Id" />
+                    <input type="text" value="@entity.TaskTitle" name="taskTitleCard" class="h3" 
+                    style="background-color:#080808; color:red; border:0px; margin:0px;margin-bottom:5px;padding:5px;width:120vh; font-size:50px; text-align:center" />
+                    <textarea name="taskTextCard" type="text" style="background-color:#080808; color:whitesmoke; border:0px; margin-bottom:5px; text-align:center">@entity.TaskText</textarea>
+                    <div class="d-flex flex-row justify-content-between">
+                        <label style="background-color:#080808; color:darkred;">Создано: @entity.CreatedAt</label>
+                        <label style="background-color:#080808; color:darkred;" >Выполнить до: @entity.DoAtTime</label>
+                        <label style="background-color:#080808; color:red; font-size:30px">Осталось: @entity.TimeRemaining</label>
+                    </div>
+                </div>
+                <select name="importanceCard" style="height:105px;width:105px; font-size:50px; text-align:center;background-color:black; color:red; box-shadow: 0px 0px 10px red; border:1px solid red">
+                    <option value="@entity.Importance">@entity.Importance</option>
+                    <option value="❗">❗</option>
+                    <option value="❗❗">❗❗</option>
+                    <option value="❗❗❗">❗❗❗</option>
+                </select>
+                <button type="submit" class="p-0 m-0" name="chosedButton" value="Delete" style="box-shadow: 0px 0px 10px red; border:1px solid red">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" fill="red" class="bi bi-trash" style="background:black;" viewBox="0 0 16 16">
+                        <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z" />
+                        <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z" />
+                    </svg>
+                </button>
+                <button type="submit" class="p-0 m-0" name="chosedButton" value="Update" style="box-shadow: 0px 0px 10px red; border:1px solid red">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" fill="red" class="bi bi-arrow-clockwise" style="background:black;" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2z" />
+                        <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466" />
+                    </svg>
+                </button>
+                <input type="checkbox" style="width:100px;height:100px;background-color:#080808; accent-color:red;box-shadow: 0px 0px 10px red; border:1px solid red" />
+            </form>
+        }
+    }
+</div>
